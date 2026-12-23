@@ -21,46 +21,47 @@
 - [x] Commit da auditoria (publicação da branch dedicada pendente até conclusão dos próximos passos).
 
 ### Etapa 1 — Supabase, autenticação, perfis/RBAC, MFA e LGPD
-- [ ] Adapters local/Supabase e fallback sem configuração.
-- [ ] Migrações SQL, RLS, Storage privado, dados de seed e `.env.example`.
-- [ ] Fluxos de autenticação, consentimento, exportação/exclusão e MFA.
-- [ ] Estados reutilizáveis de carregamento/erro/vazio.
-- [ ] Testes e revisão de segurança.
+- [x] Adapters local/Supabase e fallback sem configuração.
+- [x] Migração, políticas RLS/Storage, seed vazio e `.env.example` escritos; **não aplicados a um banco**.
+- [~] E-mail/Google, consentimentos, exportação e MFA estruturados; exclusão com confirmação e função Edge escritas. Google e backend não testados; JSON de conta local quando offline.
+- [x] Estados reutilizáveis de carregamento/erro/vazio.
+- [~] Testes unitários e revisão estática; faltam PostgreSQL/Supabase real. A revisão levou à separação da tabela de gabaritos e à restrição de `has_role` ao UUID da sessão.
 
 ### Etapa 2 — Hoje, relatórios e águas
-- [ ] Preservar/integrar consumo e sincronização offline.
-- [ ] Relatórios semanais, mensal, anual e total; exportação CSV/PDF.
-- [ ] Gota animada acessível e respeitosa a Modo leve/redução de movimento.
-- [ ] Testes de agregação e acessibilidade.
+- [x] Consumo local, UUIDs e sincronização opt-in/offline estruturados.
+- [~] Agregações, CSV e geração PDF simples; interface não cobre todos os recortes semanais/mensais detalhados requeridos.
+- [~] Gota estática acessível e estados de redução de movimento; animação não implementada.
+- [~] Testes de agregação aprovados; teste de acessibilidade em dispositivo pendente.
 
 ### Etapa 3 — Quiz
-- [ ] Quiz diário e repetição espaçada.
-- [ ] Trilhas, modos separados, aprovação de 70% e certificado verificável.
-- [ ] Perguntas demo claramente marcadas como rascunhos.
-- [ ] Testes de aprovação e separação de modos.
+- [~] Regras puras para tentativas e repetição 1/3/7 dias; sem interface/back-end de execução.
+- [~] Schema para trilhas, modos, aprovação 70% e certificado; não integrado. Gabarito passou a tabela privada admin-only.
+- [x] Não foram inventadas perguntas demo; app informa que conteúdo revisado está ausente.
+- [x] Testes unitários de corte e separação de modos/requisitos.
 
 ### Etapa 4 — Leitor de rótulos
-- [ ] Câmera/galeria atrás de adapter compatível com preview.
-- [ ] OCR local quando disponível e parser determinístico PT-BR.
-- [ ] Conferência manual obrigatória; valores ilegíveis permanecem vazios.
-- [ ] Testes de parser e de fallback.
+- [~] Seleção de câmera/galeria com fallback manual; teste real nativo pendente.
+- [~] Parser determinístico PT-BR implementado; OCR não conectado.
+- [~] Campo pH manual e aviso de não estimar; demais campos do formulário ainda não estão implementados.
+- [x] Testes para vírgula/ponto decimal, campos ausentes e pH fora de escala.
 
 ### Etapa 5 — Aprender, vídeos, PDFs e administração
-- [ ] Vídeos YouTube, progresso e acesso por plano.
-- [ ] Biblioteca PDF com signed URLs, bookmarks, notas e marca d'água informativa.
-- [ ] Fluxo editorial e conteúdo demo em rascunho.
-- [ ] Admin restrito a role admin + MFA AAL2; somente métricas agregadas.
-- [ ] Audit log append-only e testes de autorização/editorial.
+- [~] Parsing/validação de URL YouTube e schema de progresso/acesso; player e interface não implementados.
+- [~] Schema, Storage privado e função de URL temporária; viewer, bookmarks/notas e marca d'água não implementados.
+- [~] Schema/guardas editoriais; não há conteúdo, UI editorial completa nem ciclo de publicação testado.
+- [~] Painel com gate role + MFA AAL2 e RPC agregada escritos; não validados em Supabase real.
+- [~] Audit log append-only e testes de regra; execução SQL e autorização runtime pendentes.
 
 ### Etapa 6 — PT-BR, testes e documentação
-- [ ] Revisar textos de loja/permissões e experiência PT-BR.
-- [ ] Manter/validar os cinco testes originais quando fornecidos; adicionar testes críticos.
-- [ ] Rodar typecheck, lint, testes e build da stack adotada.
-- [ ] Criar `docs/SETUP_ONDA2.md` com setup manual e dependências externas.
-- [ ] Registrar limitações de teste físico e credenciais no PR.
+- [~] Interface e permissões Expo em PT-BR; revisão final/legal e lojas pendentes.
+- [~] Os cinco testes originais não vieram com o repositório; 18 testes novos passam.
+- [x] `npm run typecheck`, `npm run lint`, `npm test` e `npm run build:web` passaram após as últimas alterações.
+- [x] `docs/SETUP_ONDA2.md` criado com procedimento manual e avisos de implantação.
+- [~] Limitações registradas neste documento; ainda não há PR nem push.
 
 ## Histórico de execução
 
 | Data | Etapa | Resultado |
 |---|---|---|
 | 2026-12-23 | 0 | Auditoria concluída; repositório vazio além do README. Stack ainda não existia. |
+| 2026-12-23 | 1–6 | Base Expo e fundações de UI/domínio/Supabase criadas. Verificações locais passaram (18 testes); migração e Edge Functions não implantadas. Revisão estática encontrou exposição potencial do gabarito, exclusão incompleta de arquivos e consulta de papéis por UUID arbitrário; gabarito e papel ajustados, exclusão atualizada para paginação/subpastas. Migração continua sem teste Postgres. `npm audit` reportou dependências transitivas vulneráveis, ainda sem correção por compatibilidade incerta. |
