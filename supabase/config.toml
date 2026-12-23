@@ -1,0 +1,26 @@
+project_id = "hydroos"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+
+[db]
+port = 54322
+major_version = 17
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+site_url = "http://localhost:8081"
+additional_redirect_urls = ["hydroos://auth/callback", "http://localhost:8081/auth/callback"]
+enable_signup = true
+
+[functions.delete-account]
+verify_jwt = false
+
+[functions.create-pdf-signed-url]
+verify_jwt = false

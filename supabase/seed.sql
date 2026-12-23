@@ -1,0 +1,3 @@
+-- Seed intencionalmente mínimo. Nenhuma ficha, afirmação técnica ou recomendação de consumo
+-- é publicada sem revisão editorial humana e fonte registrada.
+-- Perguntas de demonstração futuras devem usar is_example=true e status='rascunho'.

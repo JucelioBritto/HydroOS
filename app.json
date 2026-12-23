@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "HydroOS",
+    "slug": "hydroos",
+    "scheme": "hydroos",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.hydroos.app",
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "pt-BR",
+        "NSCameraUsageDescription": "O HydroOS usa a câmera para fotografar rótulos de água, se você escolher esse recurso.",
+        "NSPhotoLibraryUsageDescription": "O HydroOS acessa a galeria para você escolher uma foto de rótulo, se você escolher esse recurso.",
+        "NSPhotoLibraryAddUsageDescription": "O HydroOS só salva imagens na sua galeria quando você solicitar.",
+        "LSApplicationCategoryType": "public.app-category.education"
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.hydroos.app",
+      "permissions": ["android.permission.CAMERA", "android.permission.READ_MEDIA_IMAGES"],
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
+    },
+    "plugins": [
+      ["expo-image-picker", {
+        "photosPermission": "O HydroOS acessa a galeria para você escolher uma foto de rótulo, se você escolher esse recurso.",
+        "cameraPermission": "O HydroOS usa a câmera para fotografar rótulos de água, se você escolher esse recurso.",
+        "microphonePermission": false
+      }]
+    ],
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}
