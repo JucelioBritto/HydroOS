@@ -1,0 +1,31 @@
+import React, { useEffect, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { assertAdminMfaAal2, enrollAdminTotp, hasAdminRole, verifyAdminTotp } from '../data/auth';
+import { supabase } from '../lib/supabase';
+
+interface Props { onExit: () => void }
+type Metrics = { active_users: number; consumption_records: number; labels: number; quiz_attempts: number; videos_watched: number };
+type AuditRow = { action: string; entity_type: string; entity_id: string | null; created_at: string };
+export default function AdminPanel({ onExit }: Props) {
+  const [isAdmin, setIsAdmin] = useState(false); const [aal2, setAal2] = useState(false);
+  const [factorId, setFactorId] = useState(''); const [secret, setSecret] = useState(''); const [code, setCode] = useState('');
+  const [metrics, setMetrics] = useState<Metrics | null>(null); const [audit, setAudit] = useState<AuditRow[]>([]);
+  const [message, setMessage] = useState('Verificando acesso administrativo…'); const [busy, setBusy] = useState(false);
+  async function loadAdminData() {
+    if (!supabase) return;
+    const { data: metricRows, error: metricError } = await supabase.rpc('get_aggregated_metrics', { from_date: null, to_date: null });
+    const { data: auditRows, error: auditError } = await supabase.from('audit_logs').select('action,entity_type,entity_id,created_at').order('created_at', { ascending: false }).limit(50);
+    if (metricError || auditError) { setMessage('Não foi possível ler métricas ou auditoria. Confirme RLS e permissões no Supabase.'); return; }
+    setMetrics(Array.isArray(metricRows) ? metricRows[0] : metricRows); setAudit(auditRows ?? []); setMessage('Acesso protegido por role admin e MFA AAL2.');
+  }
+  useEffect(() => { let active = true; void (async () => {
+    try { const role = await hasAdminRole(); if (!active) return; setIsAdmin(role); if (!role) { setMessage('Acesso restrito: esta conta não possui papel admin.'); return; }
+      const aal = await assertAdminMfaAal2(); if (!active) return; setAal2(aal); if (aal) await loadAdminData(); else setMessage('Ative ou valide o autenticador TOTP para alcançar MFA AAL2.');
+    } catch { if (active) setMessage('Não foi possível validar sua autorização.'); }
+  })(); return () => { active = false; }; }, []);
+  async function startEnrollment() { setBusy(true); setMessage(''); try { const result = await enrollAdminTotp(); setFactorId(result.factorId); setSecret(result.secret); setMessage('Adicione a chave ao aplicativo autenticador e digite o código de 6 dígitos.'); } catch (e) { setMessage(e instanceof Error ? e.message : 'Não foi possível configurar MFA.'); } finally { setBusy(false); } }
+  async function verify() { if (!factorId) { setMessage('Cadastre primeiro um autenticador TOTP.'); return; } setBusy(true); try { await verifyAdminTotp(factorId, code); setAal2(true); await loadAdminData(); } catch (e) { setMessage(e instanceof Error ? e.message : 'Não foi possível validar o código.'); } finally { setBusy(false); } }
+  const button = (label: string, onPress: () => void) => <Pressable accessibilityRole="button" disabled={busy} onPress={onPress} style={s.button}><Text style={s.buttonText}>{label}</Text></Pressable>;
+  return <ScrollView contentContainerStyle={s.page}><Text style={s.eyebrow}>ÁREA RESTRITA</Text><Text style={s.heading}>Administração</Text><Text style={s.body}>{message}</Text>{!isAdmin && <Text style={s.body}>O conteúdo administrativo não é exibido para contas comuns.</Text>}{isAdmin && !aal2 && <View style={s.card}><Text style={s.title}>Autenticação de dois fatores</Text><Text style={s.body}>Configure TOTP e valide um código antes de acessar funções administrativas. Guarde a chave somente em um autenticador confiável.</Text>{button('Cadastrar autenticador TOTP', () => void startEnrollment())}{!!secret && <><Text style={s.body}>Chave para cadastro manual:</Text><Text selectable style={s.secret}>{secret}</Text><TextInput accessibilityLabel="Código do autenticador" keyboardType="number-pad" maxLength={6} value={code} onChangeText={setCode} placeholder="Código de 6 dígitos" style={s.input} />{button('Validar código e abrir admin', () => void verify())}</>}</View>}{isAdmin && aal2 && <><View style={s.card}><Text style={s.title}>Métricas agregadas</Text><Text style={s.body}>Este painel não consulta nem lista consumo individual.</Text>{metrics ? <>{[['Usuários ativos (agregado)', metrics.active_users], ['Registros', metrics.consumption_records], ['Rótulos', metrics.labels], ['Tentativas de quiz', metrics.quiz_attempts], ['Vídeos assistidos', metrics.videos_watched]].map(([label, value]) => <Text key={String(label)} style={s.metric}>{label}: {value}</Text>)}</> : <Text style={s.body}>Sem métricas disponíveis.</Text>}</View><View style={s.card}><Text style={s.title}>Auditoria · somente leitura</Text>{audit.length ? audit.map((item, i) => <Text key={`${item.created_at}-${i}`} style={s.body}>{new Date(item.created_at).toLocaleString('pt-BR')} · {item.action} · {item.entity_type}{item.entity_id ? ` · ${item.entity_id}` : ''}</Text>) : <Text style={s.body}>Nenhum evento encontrado.</Text>}</View></>}{button('Voltar para Meu espaço', onExit)}</ScrollView>;
+}
+const s = StyleSheet.create({ page: { gap: 13, padding: 18, maxWidth: 740, width: '100%', alignSelf: 'center' }, card: { backgroundColor: '#FFF', borderRadius: 18, borderWidth: 1, borderColor: '#DDE9ED', padding: 16, gap: 10 }, eyebrow: { color: '#0C7794', fontSize: 11, fontWeight: '800', letterSpacing: 1 }, heading: { color: '#12364A', fontSize: 26, fontWeight: '800' }, title: { color: '#12364A', fontSize: 18, fontWeight: '800' }, body: { color: '#607987', fontSize: 14, lineHeight: 21 }, metric: { color: '#12364A', fontSize: 15, fontWeight: '700', paddingVertical: 4 }, secret: { color: '#12364A', backgroundColor: '#F3F7F8', padding: 12, fontSize: 16, fontWeight: '700' }, input: { borderWidth: 1, borderColor: '#DDE9ED', borderRadius: 12, minHeight: 48, paddingHorizontal: 14, color: '#12364A' }, button: { minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 13, paddingHorizontal: 14, backgroundColor: '#0C7794' }, buttonText: { color: '#FFF', fontWeight: '700', fontSize: 14 } });

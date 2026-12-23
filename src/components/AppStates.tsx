@@ -1,0 +1,7 @@
+import React from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+const colors = { ink: '#10334B', muted: '#5C7484', blue: '#0B7394', line: '#DCE9EE', surface: '#FFFFFF' };
+export function LoadingState({ label = 'Carregando…' }: { label?: string }) { return <View accessibilityRole="progressbar" style={styles.box}><Text style={styles.text}>{label}</Text></View>; }
+export function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) { return <View style={styles.box} accessibilityRole="alert"><Text style={styles.title}>Algo não saiu como esperado</Text><Text style={styles.text}>{message}</Text><Pressable accessibilityRole="button" onPress={onRetry} style={styles.button}><Text style={styles.buttonText}>Tentar novamente</Text></Pressable></View>; }
+export function EmptyState({ title, message }: { title: string; message: string }) { return <View style={styles.box}><Text style={styles.title}>{title}</Text><Text style={styles.text}>{message}</Text></View>; }
+const styles = StyleSheet.create({ box: { padding: 20, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, gap: 8 }, title: { color: colors.ink, fontSize: 18, fontWeight: '700' }, text: { color: colors.muted, fontSize: 15, lineHeight: 22 }, button: { minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, borderRadius: 14, backgroundColor: colors.blue, alignSelf: 'flex-start' }, buttonText: { color: '#FFFFFF', fontWeight: '700' } });
