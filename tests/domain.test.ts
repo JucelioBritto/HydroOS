@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { colorForPh, profileForPh } from '../src/domain/water';
 import { parseLabelText } from '../src/domain/label-parser';
-import { annualSummary, monthlyComparison, monthlyTotals, recordsToCsv, totalBreakdown, ConsumptionRecord } from '../src/domain/reports';
+import { annualSummary, monthlyComparison, monthlyTotals, recordsToCsv, totalBreakdown, summarizePeriod, ConsumptionRecord } from '../src/domain/reports';
 import { canPublish, scoreTrackQuiz, validateRegistrationConsent, QuizQuestion } from '../src/domain/quiz';
 import { enqueueUnique } from '../src/domain/offline-sync';
 import { canOpenAdmin, extractYouTubeId, watermarkText } from '../src/domain/learning';
@@ -36,6 +36,20 @@ describe('relatórios e exportação', () => {
   it('agrega total por tipo e origem', () => expect(totalBreakdown(records)).toMatchObject({ totalMl: 1250, bySource: { manual: 500, label: 750 } }));
   it('inclui BOM UTF-8 e escapa aspas, vírgulas e quebras em CSV', () => { const csv = recordsToCsv(records); expect(csv.charCodeAt(0)).toBe(0xFEFF); expect(csv).toContain('"A; mineral"'); expect(csv).toContain('"Água ""leve"""'); });
   it('gera doze meses mesmo sem dados', () => expect(monthlyTotals([], 2026)).toHaveLength(12));
+  it('resume registros por dia, semana (segunda a domingo), mês e ano', () => {
+    const anchor = new Date(2026, 2, 4, 12);
+    const values = [
+      record('before', new Date(2026, 2, 1, 23).toISOString(), 100),
+      record('monday', new Date(2026, 2, 2, 9).toISOString(), 200, 'Fonte A'),
+      record('today', new Date(2026, 2, 4, 10).toISOString(), 300, 'Fonte B', 'label', true),
+      record('sunday', new Date(2026, 2, 8, 23).toISOString(), 400),
+      record('after', new Date(2026, 3, 1, 0).toISOString(), 500),
+    ];
+    expect(summarizePeriod(values, 'day', anchor)).toMatchObject({ totalMl: 300, recordCount: 1, includesExamples: true });
+    expect(summarizePeriod(values, 'week', anchor)).toMatchObject({ totalMl: 900, recordCount: 3, includesExamples: true });
+    expect(summarizePeriod(values, 'month', anchor).totalMl).toBe(1000);
+    expect(summarizePeriod(values, 'year', anchor).totalMl).toBe(1500);
+  });
 });
 
 describe('quiz, autorização e conteúdo', () => {

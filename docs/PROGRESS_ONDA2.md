@@ -18,7 +18,7 @@
 - [x] Inspecionar repositório e verificar estado da branch-base.
 - [x] Registrar stack, configuração, dependências, scripts e testes encontrados (nenhum código de app).
 - [x] Registrar impossibilidade de rodar baseline inexistente.
-- [x] Commit da auditoria (publicação da branch dedicada pendente até conclusão dos próximos passos).
+- [x] Commit da auditoria enviado na branch dedicada.
 
 ### Etapa 1 — Supabase, autenticação, perfis/RBAC, MFA e LGPD
 - [x] Adapters local/Supabase e fallback sem configuração.
@@ -29,9 +29,9 @@
 
 ### Etapa 2 — Hoje, relatórios e águas
 - [x] Consumo local, UUIDs e sincronização opt-in/offline estruturados.
-- [~] Agregações, CSV e geração PDF simples; interface não cobre todos os recortes semanais/mensais detalhados requeridos.
+- [~] Agregações e CSV; interface agora filtra dia/semana/mês/ano e detalha totais por origem e tipo. PDF ainda é simples e não contém esses recortes.
 - [~] Gota estática acessível e estados de redução de movimento; animação não implementada.
-- [~] Testes de agregação aprovados; teste de acessibilidade em dispositivo pendente.
+- [~] Testes de agregação temporal aprovados; teste de acessibilidade em dispositivo pendente.
 
 ### Etapa 3 — Quiz
 - [~] Regras puras para tentativas e repetição 1/3/7 dias; sem interface/back-end de execução.
@@ -54,14 +54,16 @@
 
 ### Etapa 6 — PT-BR, testes e documentação
 - [~] Interface e permissões Expo em PT-BR; revisão final/legal e lojas pendentes.
-- [~] Os cinco testes originais não vieram com o repositório; 18 testes novos passam.
+- [~] Os cinco testes originais não vieram com o repositório; 19 testes novos passam.
 - [x] `npm run typecheck`, `npm run lint`, `npm test` e `npm run build:web` passaram após as últimas alterações.
 - [x] `docs/SETUP_ONDA2.md` criado com procedimento manual e avisos de implantação.
-- [~] Limitações registradas neste documento; ainda não há PR nem push.
+- [x] Limitações registradas neste documento; branch enviada ao GitHub e PR #1 aberto para `main`, aguardando revisão. Não houve merge.
 
 ## Histórico de execução
 
 | Data | Etapa | Resultado |
 |---|---|---|
 | 2026-12-23 | 0 | Auditoria concluída; repositório vazio além do README. Stack ainda não existia. |
-| 2026-12-23 | 1–6 | Base Expo e fundações de UI/domínio/Supabase criadas. Verificações locais passaram (18 testes); migração e Edge Functions não implantadas. Revisão estática encontrou exposição potencial do gabarito, exclusão incompleta de arquivos e consulta de papéis por UUID arbitrário; gabarito e papel ajustados, exclusão atualizada para paginação/subpastas. Migração continua sem teste Postgres. `npm audit` reportou dependências transitivas vulneráveis, ainda sem correção por compatibilidade incerta. |
+| 2026-12-23 | 1–6 | Base Expo e fundações de UI/domínio/Supabase criadas. Verificações locais passaram; migração e Edge Functions não implantadas. Revisão estática encontrou exposição potencial do gabarito, exclusão incompleta de arquivos e consulta de papéis por UUID arbitrário; gabarito e papel ajustados, exclusão atualizada para paginação/subpastas. Migração continua sem teste Postgres. `npm audit` reportou dependências transitivas vulneráveis, ainda sem correção por compatibilidade incerta. |
+| 2026-12-23 | 2 | Implementados resumos pessoais por dia, semana (segunda a domingo), mês e ano, com origem, tipo e identificação de exemplos; typecheck, lint, build web e 19 testes passaram. |
+| 2026-12-23 | Publicação | Branch `feat/onda2-fase1-seguranca` enviada e PR #1 aberto para `main`; sem merge. |
